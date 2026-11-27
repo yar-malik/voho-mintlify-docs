@@ -7,7 +7,7 @@ icon: "phone-volume"
 
 Type "call this hotel and ask if they have a room this Saturday" into Claude. A Voho agent dials the number from your Voho line, asks, confirms the answer and hangs up. Claude then reads you the result and the transcript.
 
-Voho exposes this as an MCP server, the standard way Claude connects to outside tools. It works in Claude Code, Claude Desktop and any other MCP client.
+Voho exposes this as an MCP server, the standard way Claude connects to outside tools. It works in the Claude app on the web and on your phone, in Claude Code, in Claude Desktop and in any other MCP client.
 
 ## What you need
 
@@ -19,6 +19,20 @@ Voho exposes this as an MCP server, the standard way Claude connects to outside 
 ## Connect Claude
 
 <Tabs>
+  <Tab title="Claude app (web and phone)">
+    1. On claude.ai, open **Settings → Connectors** and choose **Add custom connector**.
+    2. Name it **Voho** and paste this URL, with your own token at the end:
+
+       ```text
+       https://app.voho.ai/v1/mcp/voho_sk_live_...
+       ```
+
+    3. Save. The connector also appears in the Claude app on your phone, signed in to the same account. Turn it on in a chat from the tools menu.
+
+    <Warning>
+      This URL contains your token, so treat it like a password. Use a token made only for Claude, and revoke it on the **API Tokens** page if the URL is ever shared.
+    </Warning>
+  </Tab>
   <Tab title="Claude Code">
     ```bash
     claude mcp add --transport http voho https://app.voho.ai/v1/mcp \

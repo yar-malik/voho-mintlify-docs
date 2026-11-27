@@ -12,6 +12,10 @@ claude mcp add --transport http voho https://app.voho.ai/v1/mcp \
   --header "Authorization: Bearer voho_sk_live_..."
 ```
 
+Clients that cannot send headers, such as custom connectors in the Claude app, can put the token in the path instead: `https://app.voho.ai/v1/mcp/<token>`. Treat that URL as a secret.
+
+An account with no credit can still connect and list its agents; `make_call` then returns an error that says to top up.
+
 | Tool | Arguments | Returns |
 | --- | --- | --- |
 | `list_agents` | none | The account's agents: `id`, `name`, `language`. |

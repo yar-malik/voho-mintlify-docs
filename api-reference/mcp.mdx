@@ -1,0 +1,25 @@
+---
+title: "MCP server"
+sidebarTitle: "MCP server"
+description: "Voho as a Model Context Protocol server, so Claude and other AI assistants can place phone calls."
+icon: "plug"
+---
+
+`https://app.voho.ai/v1/mcp` is a Model Context Protocol server over Streamable HTTP. It authenticates with the same bearer token as the rest of the API and is billed from the same balance.
+
+```bash
+claude mcp add --transport http voho https://app.voho.ai/v1/mcp \
+  --header "Authorization: Bearer voho_sk_live_..."
+```
+
+| Tool | Arguments | Returns |
+| --- | --- | --- |
+| `list_agents` | none | The account's agents: `id`, `name`, `language`. |
+| `make_call` | `to` and `task` (required); `name`, `agent_id`, `keys` | `call_id` and `status`. |
+| `get_call` | `call_id` (required); `wait_seconds`, 0 to 50, default 45 | The same body as [Get a call's result](/api-reference/calls-get). |
+
+`make_call` runs [Call a lead](/api-reference/agents-calls) with `call_now: true`, so the do-not-call list, credit and billing rules are the same.
+
+The server is stateless: it opens no event stream and keeps no session, so every request stands alone.
+
+For setup in Claude Code and Claude Desktop, and example requests, see [Let Claude make your phone calls](/claude).

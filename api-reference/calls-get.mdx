@@ -1,0 +1,26 @@
+---
+openapi: "GET /v1/calls/{id}"
+title: "Get a call's result"
+sidebarTitle: "Get a call"
+description: "Whether a call was answered, what was said, and the summary."
+icon: "file-lines"
+---
+
+Pass the `lead_id` that [Call a lead](/api-reference/agents-calls) returned. While the phone is ringing, or the conversation is still going, `status` is `calling`. Once the call ends you get the summary, the outcome and the full transcript.
+
+The summary is written a few seconds after hang-up. Poll every few seconds until `status` is no longer `calling` and, for a `completed` call, `summary` is not null.
+
+```bash
+curl https://app.voho.ai/v1/calls/4f0c6a8e-2b1d-4c7a-9e55-0a7b3c2d1e90 \
+  -H "Authorization: Bearer voho_sk_live_..."
+```
+
+| `status` | Meaning |
+| --- | --- |
+| `calling` | Ringing, in conversation, or waiting to be retried. |
+| `completed` | Somebody answered and spoke. `summary` and `transcript` hold what was said. |
+| `no_answer` | The call connected but nobody spoke. |
+| `failed` | The call could not be placed or was cut off. `reason` says why. |
+| `skipped` | It was never called, usually because the number is on the do-not-call list. |
+
+In the transcript, `who` is `agent` for your agent and `them` for whoever answered.

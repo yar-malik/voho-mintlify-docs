@@ -1,0 +1,117 @@
+---
+title: "Let Claude make your phone calls"
+sidebarTitle: "Claude makes calls"
+description: "Connect Claude to Voho and ask it to phone a hotel, a restaurant or an office for you. A Voho agent places the call and Claude tells you what they said."
+icon: "phone-volume"
+---
+
+Type "call this hotel and ask if they have a room this Saturday" into Claude. A Voho agent dials the number from your Voho line, asks, confirms the answer and hangs up. Claude then reads you the result and the transcript.
+
+Voho exposes this as an MCP server, the standard way Claude connects to outside tools. It works in Claude Code, Claude Desktop and any other MCP client.
+
+## What you need
+
+1. **A Voho agent with a phone number.** Attach a Twilio number to the agent in the console, under **Numbers**. The call goes out from that number. See [Telephony](/telephony).
+2. **An agent written for errands.** Its instructions should be general, for example: *"You make short phone calls on behalf of Sara from Acme. Be polite and brief."* Each call's task is added on top, so you do not write a new agent for each errand. An agent with a sales script will fight the task.
+3. **Credit on the account.** Calls are billed per connected minute at the live call rate. A call nobody answers costs nothing.
+4. **An API token.** Create one on the **API Tokens** page in the console.
+
+## Connect Claude
+
+<Tabs>
+  <Tab title="Claude Code">
+    ```bash
+    claude mcp add --transport http voho https://app.voho.ai/v1/mcp \
+      --header "Authorization: Bearer voho_sk_live_..."
+    ```
+
+    Run `/mcp` inside Claude Code to check that **voho** is connected and shows three tools.
+  </Tab>
+  <Tab title="Claude Desktop">
+    Open **Settings → Developer → Edit Config** and add Voho to `claude_desktop_config.json`:
+
+    ```json
+    {
+      "mcpServers": {
+        "voho": {
+          "command": "npx",
+          "args": [
+            "-y", "mcp-remote", "https://app.voho.ai/v1/mcp",
+            "--header", "Authorization: Bearer voho_sk_live_..."
+          ]
+        }
+      }
+    }
+    ```
+
+    Restart Claude Desktop. Voho appears under the tools icon in a new chat.
+  </Tab>
+  <Tab title="Any MCP client">
+    | Setting | Value |
+    | --- | --- |
+    | Transport | Streamable HTTP |
+    | URL | `https://app.voho.ai/v1/mcp` |
+    | Header | `Authorization: Bearer <your Voho API token>` |
+  </Tab>
+</Tabs>
+
+## Ask for a call
+
+Talk to Claude normally:
+
+> Call +81 3 1234 5678, it's a hotel in Tokyo. Ask if they have a double room free this Saturday night and the price. They speak Japanese.
+
+> Ring Al Baik on +966 11 234 5678 and ask what time they close tonight.
+
+Claude places the call with `make_call`, then waits for it with `get_call`. When the call ends it has a summary and the transcript, and it tells you the answer. Most errands take one to two minutes.
+
+The agent answers in the language the other side speaks, so the same agent can call a hotel in Tokyo and a restaurant in Riyadh.
+
+## The tools
+
+| Tool | What it does |
+| --- | --- |
+| `list_agents` | Lists the agents on the account, so Claude can pick the one to call with. |
+| `make_call` | Phones `to` with a `task`. Optional: `name` of who is being called, `agent_id` when the account has more than one agent, and `keys` to press once the call connects. Returns a `call_id` straight away. |
+| `get_call` | Waits up to 50 seconds for the call to finish, then returns its status, summary, outcome and transcript. Claude calls it again if the call is still going. |
+
+## Phone menus
+
+Many businesses answer with "press 1 for reservations". When you know the menu, tell Claude which keys to press and it passes them as `keys`: `wwww1` waits two seconds, then presses 1. `w` is a half-second wait.
+
+Calls with a task never hang up on a recorded greeting, so a menu that accepts spoken choices also works: the agent says the option.
+
+<Note>
+  The agent cannot yet choose keys by itself in the middle of a call. Keys are sent once, right after the call connects.
+</Note>
+
+## What the agent will and will not do
+
+On a task call the agent:
+
+- lets the other side answer first, then says briefly why it is calling;
+- gets the answer to the task, confirms it back, thanks them and hangs up;
+- does not agree to anything, pay anything or give out personal details beyond what the task says;
+- waits quietly on hold, and hangs up on voicemail without leaving a message.
+
+The usual safeguards on your account still apply: the do-not-call list, your credit balance and, before your first top-up, the limit to one test number. Calling hours do not apply, because you asked for the call now.
+
+<Warning>
+  Only ask Claude to call numbers you would call yourself. You are responsible for the calls placed from your Voho number, and some countries have rules about automated calls.
+</Warning>
+
+## Without Claude
+
+The same calls work over the plain API. Send `task` (and `keys`, if needed) to [Call a lead](/api-reference/agents-calls), then read the result with [Get a call's result](/api-reference/calls-get).
+
+```bash
+curl https://app.voho.ai/v1/agents/<agent-id>/calls \
+  -H "Authorization: Bearer voho_sk_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "to": "+81312345678",
+    "name": "Hotel in Tokyo",
+    "task": "Ask whether they have a double room free this Saturday night, and the price.",
+    "call_now": true
+  }'
+```

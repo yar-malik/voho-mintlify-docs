@@ -40,6 +40,27 @@ curl https://app.voho.ai/v1/agents/ag_7f2c19/calls \
 
 `variables` are filled into the agent's instructions and greeting, so an agent written with `{{unit}}` opens knowing what the lead asked about. `name` is available as `{{name}}`.
 
+## A call with a task
+
+Add `task` to send the agent on a one-off errand instead of its usual script. It is how [Claude makes calls through Voho](/claude).
+
+```bash
+curl https://app.voho.ai/v1/agents/ag_7f2c19/calls \
+  -H "Authorization: Bearer voho_sk_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "to": "+966112345678",
+    "name": "Restaurant",
+    "task": "Ask whether they have a table for four at 9pm tonight.",
+    "keys": "wwww1",
+    "call_now": true
+  }'
+```
+
+On a task call the agent skips its greeting and lets the other side answer first. It speaks their language, confirms the answer and hangs up. Answering-machine detection is off, so a recorded menu is not mistaken for voicemail. `keys` are pressed once the call connects: `0-9`, `*`, `#` and `w` for a half-second wait.
+
+Read what they said with [Get a call's result](/api-reference/calls-get), using the `lead_id` from the response.
+
 ## What happens to a lead
 
 | `status` | Meaning |

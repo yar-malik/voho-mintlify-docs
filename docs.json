@@ -78,6 +78,7 @@
               "instructions",
               "actions",
               "integrations",
+              "claude",
               "livekit",
               "handoff"
             ]
@@ -176,7 +177,9 @@
             "pages": [
               "api-reference/agents-list",
               "api-reference/agents-reply",
-              "api-reference/agents-calls"
+              "api-reference/agents-calls",
+              "api-reference/calls-get",
+              "api-reference/mcp"
             ]
           },
           {

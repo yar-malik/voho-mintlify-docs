@@ -2256,6 +2256,202 @@
         }
       }
     },
+    "/v1/calls": {
+      "get": {
+        "summary": "List calls",
+        "operationId": "callsList",
+        "tags": [
+          "Agents"
+        ],
+        "description": "Your phone calls, inbound and outbound, newest first.",
+        "parameters": [
+          {
+            "name": "recorded",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "`true` returns only calls that have a recording."
+          },
+          {
+            "name": "agent_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only this agent's calls."
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Started at or after this time."
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Started before this time. Pass `next_before` here for the next page."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "description": "Calls per page."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The calls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "calls": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "agent_id": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "direction": {
+                            "type": "string",
+                            "enum": [
+                              "inbound",
+                              "outbound"
+                            ]
+                          },
+                          "from": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "to": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "ringing",
+                              "in_progress",
+                              "completed",
+                              "failed",
+                              "rejected"
+                            ]
+                          },
+                          "seconds": {
+                            "type": "integer",
+                            "description": "Connected time."
+                          },
+                          "started_at": {
+                            "type": "string"
+                          },
+                          "ended_at": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "recording_url": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "Null when there is no recording."
+                          },
+                          "recording_seconds": {
+                            "type": "integer",
+                            "nullable": true
+                          }
+                        }
+                      }
+                    },
+                    "next_before": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Null on the last page."
+                    }
+                  }
+                },
+                "example": {
+                  "calls": [
+                    {
+                      "id": "9b7e2f10-5c3a-4d8e-8a61-2f4b7c9d0e13",
+                      "agent_id": "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f",
+                      "direction": "outbound",
+                      "from": "+966110000000",
+                      "to": "+966500000000",
+                      "status": "completed",
+                      "seconds": 74,
+                      "started_at": "2026-12-08T09:14:02+00:00",
+                      "ended_at": "2026-12-08T09:15:16+00:00",
+                      "recording_url": "https://app.voho.ai/v1/calls/9b7e2f10-5c3a-4d8e-8a61-2f4b7c9d0e13/recording",
+                      "recording_seconds": 73
+                    }
+                  ],
+                  "next_before": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A filter is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "invalid_time",
+                    "message": "\"after\" must be an ISO 8601 time, for example 2026-12-01T00:00:00Z."
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, or revoked token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "unauthorized",
+                    "message": "Invalid or missing API token."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/v1/calls/{id}": {
       "get": {
         "summary": "Get a call's result",
@@ -2319,6 +2515,11 @@
                     "outcome": {
                       "type": "string",
                       "nullable": true
+                    },
+                    "recording_url": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Where to download the recording with the same token. Null when the call was not recorded."
                     },
                     "transcript": {
                       "type": "array",
@@ -2390,6 +2591,77 @@
                   "error": {
                     "code": "not_found",
                     "message": "No call with that id on this account."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/calls/{id}/recording": {
+      "get": {
+        "summary": "Download a recording",
+        "operationId": "callRecording",
+        "tags": [
+          "Agents"
+        ],
+        "description": "The audio of one recorded phone call, as an MP3.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The `id` from List calls, the `lead_id` of a call you placed, or the `call_id` in the webhook."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The recording.",
+            "content": {
+              "audio/mpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, malformed, or revoked token.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "unauthorized",
+                    "message": "Invalid or missing API token."
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such call, or it was not recorded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "no_recording",
+                    "message": "This call has no recording."
                   }
                 }
               }

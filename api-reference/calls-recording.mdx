@@ -1,0 +1,18 @@
+---
+openapi: "GET /v1/calls/{id}/recording"
+title: "Download a recording"
+sidebarTitle: "Download a recording"
+description: "The audio of one recorded phone call, as an MP3."
+icon: "download"
+---
+
+```bash
+curl -OJ https://app.voho.ai/v1/calls/9b7e2f10-5c3a-4d8e-8a61-2f4b7c9d0e13/recording \
+  -H "Authorization: Bearer voho_sk_live_..."
+```
+
+To record calls, open the agent in the console and turn on **Record phone calls** under **Voicemail and recording**. Only calls made after that are recorded. The recording continues after a transfer, and is ready shortly after the call ends.
+
+You can also play and download recordings under **Conversations** in the console.
+
+Recordings are stored in the Twilio account that carried the call. Tell callers they are being recorded, for example in the agent's welcome message.

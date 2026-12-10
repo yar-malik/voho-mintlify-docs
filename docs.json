@@ -179,6 +179,8 @@
               "api-reference/agents-reply",
               "api-reference/agents-calls",
               "api-reference/calls-get",
+              "api-reference/calls-list",
+              "api-reference/calls-recording",
               "api-reference/mcp"
             ]
           },

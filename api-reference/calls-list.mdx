@@ -1,0 +1,16 @@
+---
+openapi: "GET /v1/calls"
+title: "List calls"
+sidebarTitle: "List calls"
+description: "Every phone call on your account, with a link to each recording."
+icon: "list"
+---
+
+Inbound and outbound calls, newest first. Use `recorded=true` to export your recordings: download each `recording_url` with the same token, then pass `next_before` as `before` until it is null.
+
+```bash
+curl "https://app.voho.ai/v1/calls?recorded=true&after=2026-12-01T00:00:00Z" \
+  -H "Authorization: Bearer voho_sk_live_..."
+```
+
+Calls are recorded only when **Record phone calls** is on for the agent. It is off by default. See [Download a recording](/api-reference/calls-recording).
